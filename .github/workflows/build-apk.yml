@@ -1,0 +1,49 @@
+
+name: Build Highway Dodge APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'HighwayDodgeAndroid-projeto.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar SDK 35
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extrair projeto
+        run: unzip -q HighwayDodgeAndroid-projeto.zip -d .
+
+      - name: Compilar APK
+        run: gradle -p HighwayDodgeAndroid :app:assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Highway-Dodge-APK
+          path: HighwayDodgeAndroid/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
